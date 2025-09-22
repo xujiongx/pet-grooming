@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Heart, Calendar, Settings } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export function Navigation() {
   const pathname = usePathname()
@@ -41,15 +42,16 @@ export function Navigation() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link href="/admin">
-              <Button variant="ghost" size="sm">
-                <Settings className="h-4 w-4" />
-              </Button>
-            </Link>
+            <ThemeToggle />
             <Link href="/booking">
               <Button variant="outline" size="sm">
                 <Calendar className="h-4 w-4 mr-2" />
                 立即预约
+              </Button>
+            </Link>
+              <Link href="/admin">
+              <Button variant="ghost" size="sm">
+                <Settings className="h-4 w-4" />
               </Button>
             </Link>
           </div>

@@ -44,6 +44,7 @@ export default function GalleryPage() {
     description: "",
     service: "",
     tags: "",
+    imageUrl: "",
   })
 
   const supabase = createBrowserClient(
@@ -81,9 +82,17 @@ export default function GalleryPage() {
   }
 
   const handleUpload = async () => {
-    if (!uploadForm.petName || !uploadForm.description || !uploadForm.ownerName) {
+    if (!uploadForm.petName || !uploadForm.description || !uploadForm.ownerName || !uploadForm.imageUrl) {
       alert("请填写必要信息")
       return
+    }
+
+    // 验证图片链接格式
+    try {
+      new URL(uploadForm.imageUrl);
+    } catch {
+      alert("请输入有效的图片链接");
+      return;
     }
 
     try {
@@ -97,6 +106,7 @@ export default function GalleryPage() {
           pet_name: uploadForm.petName,
           owner_name: uploadForm.ownerName,
           owner_contact: uploadForm.ownerContact,
+          image_url: uploadForm.imageUrl,
           description: uploadForm.description,
           service: uploadForm.service,
           tags: tagsArray,
@@ -111,8 +121,18 @@ export default function GalleryPage() {
       }
 
       setIsUploadOpen(false)
-      setUploadForm({ petName: "", ownerName: "", ownerContact: "", description: "", service: "", tags: "" })
+      setUploadForm({ 
+        petName: "", 
+        ownerName: "", 
+        ownerContact: "", 
+        description: "", 
+        service: "", 
+        tags: "",
+        imageUrl: ""
+      })
       alert("照片分享已提交！管理员审核通过后将会展示")
+      // 重新获取数据以显示新提交的内容
+      fetchPetShares()
     } catch (error) {
       console.error("Error:", error)
       alert("上传失败，请重试")
@@ -185,11 +205,15 @@ export default function GalleryPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="upload-image">上传照片</Label>
-                  <div className="mt-2 border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary/50 transition-colors cursor-pointer">
-                    <Camera className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
-                    <p className="text-sm text-muted-foreground">点击或拖拽上传照片</p>
-                  </div>
+                  <Label htmlFor="image-url">照片链接 *</Label>
+                  <Input
+                    id="image-url"
+                    value={uploadForm.imageUrl}
+                    onChange={(e) => setUploadForm({ ...uploadForm, imageUrl: e.target.value })}
+                    placeholder="请输入照片的网络链接"
+                    required
+                  />
+                  <p className="text-sm text-muted-foreground mt-1">请确保链接可访问，建议使用图床服务上传照片后获取链接</p>
                 </div>
 
                 <div>
